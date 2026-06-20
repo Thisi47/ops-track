@@ -1,0 +1,13 @@
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: Admin1234
+      POSTGRES_DB: opstrack_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - opstrack_data:/var/lib/postgresql/data
+volumes:
+  opstrack_data:
