@@ -3,110 +3,117 @@ import { db } from '@/src/db';
 import { incidents } from '@/src/db/schema';
 import { desc } from 'drizzle-orm';
 
+// On importe notre nouveau Wrapper au lieu de la carte directement
+import MapWrapper from '@/src/components/MapWrapper';
+
 export default async function Home() {
-  // On interroge la base de données directement ici.
-  // On trie par date de création décroissante (le plus récent en premier).
   const allIncidents = await db.select().from(incidents).orderBy(desc(incidents.createdAt));
 
   return (
-    <main className="min-h-screen bg-white text-neutral-900 p-8 md:p-24 font-sans">
-      <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-16">
+    <main className="min-h-screen bg-white text-neutral-900 p-6 md:p-12 font-sans">
+      <div className="max-w-6xl mx-auto">
 
-        {/* Colonne de Gauche : Le Formulaire */}
-        <div>
-          <header className="mb-12 border-b border-neutral-200 pb-6">
-            <h1 className="text-3xl font-light tracking-tight">OpsTrack</h1>
-            <p className="text-neutral-500 mt-2 text-sm">Système de signalement d'incidents</p>
-          </header>
-
-          <section>
-            <h2 className="text-lg font-medium mb-6">Déclarer une nouvelle crise</h2>
-            <form action={createIncident} className="flex flex-col gap-6">
-              <div className="flex flex-col gap-2">
-                <label htmlFor="title" className="text-sm font-medium text-neutral-700">Titre de l'incident</label>
-                <input
-                  type="text"
-                  id="title"
-                  name="title"
-                  required
-                  className="border border-neutral-300 rounded-none px-4 py-2 focus:outline-none focus:ring-1 focus:ring-black transition-colors"
-                  placeholder="Ex: Panne serveur de production"
-                />
-              </div>
-
-              <div className="flex flex-col gap-2">
-                <label htmlFor="description" className="text-sm font-medium text-neutral-700">Description détaillée</label>
-                <textarea
-                  id="description"
-                  name="description"
-                  required
-                  rows={4}
-                  className="border border-neutral-300 rounded-none px-4 py-2 focus:outline-none focus:ring-1 focus:ring-black transition-colors resize-none"
-                  placeholder="Décrivez les symptômes et l'impact..."
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="bg-black text-white px-6 py-3 text-sm font-medium hover:bg-neutral-800 transition-colors self-start"
-              >
-                Soumettre le rapport
-              </button>
-            </form>
-          </section>
-        </div>
-
-        {/* Colonne de Droite : Le Registre (Log) des Incidents */}
-        <div>
-          <header className="mb-12 border-b border-neutral-200 pb-6 md:mt-0 mt-12">
-            <h2 className="text-xl font-light tracking-tight">Registre des opérations</h2>
-            <p className="text-neutral-500 mt-2 text-sm">{allIncidents.length} incident(s) enregistré(s)</p>
-          </header>
-
-          <div className="flex flex-col gap-4">
-            {allIncidents.length === 0 ? (
-              <p className="text-sm text-neutral-500 italic">Aucun incident à signaler.</p>
-            ) : (
-              allIncidents.map((incident) => (
-                <article key={incident.id} className="border border-neutral-200 p-5 flex flex-col gap-3">
-                  <div className="flex justify-between items-start">
-                    <h3 className="font-medium text-base">{incident.title}</h3>
-                    <span className={`text-xs font-medium border px-2 py-1 uppercase tracking-wider ${incident.status === 'SIGNALÉ' ? 'border-red-300 text-red-700 bg-red-50' :
-                      incident.status === 'EN_COURS' ? 'border-amber-300 text-amber-700 bg-amber-50' :
-                        'border-green-300 text-green-700 bg-green-50'
-                      }`}>
-                      {incident.status}
-                    </span>
-                  </div>
-                  <p className="text-sm text-neutral-600 leading-relaxed">
-                    {incident.description}
-                  </p>
-                  <div className="mt-4 flex gap-3 border-t border-neutral-100 pt-4">
-                    {incident.status === 'SIGNALÉ' && (
-                      <form action={updateIncidentStatus.bind(null, incident.id, 'EN_COURS')}>
-                        <button type='submit' className='text-xs border border-neutral-800 px-4 py-2 hover:bg-neutral-800 hover:text-white transition-colors'>
-                          Prendre en charge
-                        </button>
-                      </form>
-                    )}
-
-                    {incident.status === 'EN_COURS' && (
-                      <form action={updateIncidentStatus.bind(null, incident.id, 'RÉSOLU')}>
-                        <button type='submit' className='text-xs border border-neutral-800 px-4 py-2 hover:bg-neutral-800 hover:text-white transition-colors'>
-                          Marquer comme résolu
-                        </button>
-                      </form>
-                    )}
-                  </div>
-                  <footer className="text-xs text-neutral-400 mt-2">
-                    Signalé le {incident.createdAt.toLocaleDateString('fr-FR')} à {incident.createdAt.toLocaleTimeString('fr-FR')}
-                  </footer>
-                </article>
-              ))
-            )}
+        {/* En-tête Puriste */}
+        <header className="mb-12 border-b border-neutral-200 pb-8 flex justify-between items-end">
+          <div>
+            <h1 className="text-4xl font-light tracking-tighter uppercase">OpsTrack <span className="text-sm font-medium tracking-normal text-neutral-400 ml-2">v1.0</span></h1>
+            <p className="text-neutral-500 mt-2 text-sm max-w-md italic">Système de commandement et de coordination d'incidents critiques.</p>
           </div>
-        </div>
+          <div className="text-right">
+            <span className="text-3xl font-light">{allIncidents.length}</span>
+            <p className="text-[10px] uppercase tracking-widest text-neutral-400">Événements actifs</p>
+          </div>
+        </header>
 
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+
+          {/* COLONNE GAUCHE (4/12) : FORMULAIRE */}
+          <div className="lg:col-span-4">
+            <section className="sticky top-12">
+              <h2 className="text-xs font-bold uppercase tracking-widest mb-8 border-l-2 border-black pl-3">Nouveau Signalement</h2>
+              <form action={createIncident} className="flex flex-col gap-6">
+                <div className="flex flex-col gap-2">
+                  <label className="text-[10px] uppercase font-bold text-neutral-500">Nature de l'incident</label>
+                  <input name="title" required className="border-b border-neutral-300 py-2 focus:border-black outline-none transition-colors text-sm" placeholder="Titre concis..." />
+                </div>
+
+                <div className="flex flex-col gap-2">
+                  <label className="text-[10px] uppercase font-bold text-neutral-500">Détails opérationnels</label>
+                  <textarea name="description" required rows={8} className="border border-neutral-200 p-3 focus:border-black outline-none transition-colors text-sm resize-none" placeholder="Description des faits..." />
+                </div>
+
+                {/* GÉOLOCALISATION : Champs simplifiés pour le prototype */}
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="flex flex-col gap-2">
+                    <label className="text-[10px] uppercase font-bold text-neutral-500">Latitude</label>
+                    <input name="latitude" type="text" className="border-b border-neutral-300 py-1 focus:border-black outline-none text-xs" placeholder="12.1131" />
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    <label className="text-[10px] uppercase font-bold text-neutral-500">Longitude</label>
+                    <input name="longitude" type="text" className="border-b border-neutral-300 py-1 focus:border-black outline-none text-xs" placeholder="15.0491" />
+                  </div>
+                </div>
+
+                <button type="submit" className="bg-black text-white py-4 text-xs font-bold uppercase tracking-widest hover:bg-neutral-800 transition-all mt-4">
+                  Transmettre au centre de contrôle
+                </button>
+              </form>
+            </section>
+          </div>
+
+          {/* COLONNE DROITE (8/12) : CARTE & LOGS */}
+          <div className="lg:col-span-8 flex flex-col gap-12">
+
+            {/* LA CARTE */}
+            <section>
+              <h2 className="text-[10px] font-bold uppercase tracking-widest mb-4 text-neutral-400 flex items-center gap-2">
+                <span className="w-2 h-2 bg-red-500 rounded-full animate-pulse" /> Localisation en temps réel
+              </h2>
+              <MapWrapper incidents={allIncidents} />
+            </section>
+
+            {/* LE FLUX DE DONNÉES */}
+            <section>
+              <h2 className="text-xs font-bold uppercase tracking-widest mb-8 border-l-2 border-black pl-3">Registre des interventions</h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {allIncidents.map((incident) => (
+                  <article key={incident.id} className="group border border-neutral-200 p-6 hover:border-black transition-all">
+                    <div className="flex justify-between items-start mb-4">
+                      <div className="flex flex-col">
+                        <span className="text-[10px] text-neutral-400 font-mono">#{incident.id.toString().padStart(4, '0')}</span>
+                        <h3 className="font-bold text-sm leading-tight group-hover:underline">{incident.title}</h3>
+                      </div>
+                      <span className={`text-[9px] font-bold px-2 py-1 border ${incident.status === 'SIGNALÉ' ? 'border-red-200 text-red-600' :
+                        incident.status === 'EN_COURS' ? 'border-amber-200 text-amber-600' : 'border-green-200 text-green-600'
+                        }`}>
+                        {incident.status}
+                      </span>
+                    </div>
+
+                    <p className="text-xs text-neutral-500 mb-6 line-clamp-3 leading-relaxed">
+                      {incident.description}
+                    </p>
+
+                    <div className="flex flex-col gap-4">
+                      {incident.status !== 'RÉSOLU' && (
+                        <form action={updateIncidentStatus.bind(null, incident.id, incident.status === 'SIGNALÉ' ? 'EN_COURS' : 'RÉSOLU')}>
+                          <button type="submit" className="w-full border border-black py-2 text-[10px] font-bold uppercase tracking-widest hover:bg-black hover:text-white transition-all">
+                            {incident.status === 'SIGNALÉ' ? 'Assigner une équipe' : 'Clôturer l\'incident'}
+                          </button>
+                        </form>
+                      )}
+                      <div className="text-[9px] text-neutral-300 font-mono flex justify-between uppercase">
+                        <span>{incident.createdAt.toLocaleDateString()}</span>
+                        <span>{incident.latitude}, {incident.longitude}</span>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+          </div>
+
+        </div>
       </div>
     </main>
   );

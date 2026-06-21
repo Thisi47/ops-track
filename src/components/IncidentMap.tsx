@@ -28,7 +28,7 @@ export default function IncidentMap({ incidents }: incidentMapProps) {
     const defaultCenter: [number, number] = [12.1131, 15.0491];
 
     return (
-        <div className="w-full border border-neutral-300 z-0 relative h-[400px]">
+        <div className="w-full border border-neutral-300 z-0 relative h-100">
             <MapContainer
                 center={defaultCenter}
                 zoom={12}
