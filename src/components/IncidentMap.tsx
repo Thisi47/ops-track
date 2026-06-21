@@ -1,7 +1,6 @@
 'use client';
 
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
-import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 
 const DefaultIcon = L.icon({
@@ -37,9 +36,8 @@ export default function IncidentMap({ incidents }: incidentMapProps) {
             >
                 {/* le fond de carte OpenStreetMap */}
                 <TileLayer
-                    attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-                    url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.pngt"
-                    className="grayscale"
+                    attribution='&copy; <a href="https://carto.com/">CartoDB</a>'
+                    url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png"
                 />
 
                 {incidents.map((incident) => {
