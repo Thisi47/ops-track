@@ -1,0 +1,33 @@
+"use server";
+
+import { db } from "../db";
+import { incidents } from "../db/schema";
+import { revalidatePath } from "next/cache";
+import { eq } from "drizzle-orm";
+
+export async function createIncident(formData: FormData) {
+  const title = formData.get("title") as string;
+  const description = formData.get("description") as string;
+
+  await db.insert(incidents).values({
+    title,
+    description,
+  });
+
+  revalidatePath("/");
+}
+
+export async function updateIncidentStatus(
+  id: number,
+  newStatus: "SIGNALÉ" | "EN_COURS" | "RÉSOLU" | "CLOS",
+) {
+  await db
+    .update(incidents)
+    .set({
+      status: newStatus,
+      updatedAt: new Date(),
+    })
+    .where(eq(incidents.id, id));
+
+  revalidatePath("/");
+}
