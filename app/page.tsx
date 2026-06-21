@@ -102,10 +102,19 @@ export default async function Home() {
                           </button>
                         </form>
                       )}
-                      <div className="text-[9px] text-neutral-300 font-mono flex justify-between uppercase">
-                        <span>{incident.createdAt.toLocaleDateString()}</span>
-                        <span>{incident.latitude}, {incident.longitude}</span>
+
+                      <div className="text-[9px] text-neutral-400 font-mono flex justify-between uppercase border-t border-neutral-100 pt-3 mt-1">
+                        <span>OPÉRATEUR : {incident.authorId.substring(0, 8)}...</span>
+                        <span>{incident.createdAt.toLocaleDateString()} | {incident.latitude}, {incident.longitude}</span>
                       </div>
+                    </div>
+                    <div className="text-[9px] text-neutral-400 font-mono flex justify-between uppercase border-t border-neutral-100 pt-3 mt-1">
+                      <span>OPÉRATEUR : {incident.authorId.substring(0, 8)}...</span>
+                      <span>{incident.createdAt.toLocaleDateString()} | {incident.latitude}, {incident.longitude}</span>
+                    </div>
+                    <div className="text-[9px] text-neutral-300 font-mono flex justify-between uppercase">
+                      <span>{incident.createdAt.toLocaleDateString()}</span>
+                      <span>{incident.latitude}, {incident.longitude}</span>
                     </div>
                   </article>
                 ))}
@@ -114,7 +123,7 @@ export default async function Home() {
           </div>
 
         </div>
-      </div>
-    </main>
+      </div >
+    </main >
   );
 }
