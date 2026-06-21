@@ -1,4 +1,4 @@
-import { createIncident } from '@/src/actions/incident.actions';
+import { createIncident, updateIncidentStatus } from '@/src/actions/incident.actions';
 import { db } from '@/src/db';
 import { incidents } from '@/src/db/schema';
 import { desc } from 'drizzle-orm';
@@ -71,13 +71,33 @@ export default async function Home() {
                 <article key={incident.id} className="border border-neutral-200 p-5 flex flex-col gap-3">
                   <div className="flex justify-between items-start">
                     <h3 className="font-medium text-base">{incident.title}</h3>
-                    <span className="text-xs font-medium border border-neutral-300 px-2 py-1 uppercase tracking-wider">
+                    <span className={`text-xs font-medium border px-2 py-1 uppercase tracking-wider ${incident.status === 'SIGNALÉ' ? 'border-red-300 text-red-700 bg-red-50' :
+                      incident.status === 'EN_COURS' ? 'border-amber-300 text-amber-700 bg-amber-50' :
+                        'border-green-300 text-green-700 bg-green-50'
+                      }`}>
                       {incident.status}
                     </span>
                   </div>
                   <p className="text-sm text-neutral-600 leading-relaxed">
                     {incident.description}
                   </p>
+                  <div className="mt-4 flex gap-3 border-t border-neutral-100 pt-4">
+                    {incident.status === 'SIGNALÉ' && (
+                      <form action={updateIncidentStatus.bind(null, incident.id, 'EN_COURS')}>
+                        <button type='submit' className='text-xs border border-neutral-800 px-4 py-2 hover:bg-neutral-800 hover:text-white transition-colors'>
+                          Prendre en charge
+                        </button>
+                      </form>
+                    )}
+
+                    {incident.status === 'EN_COURS' && (
+                      <form action={updateIncidentStatus.bind(null, incident.id, 'RÉSOLU')}>
+                        <button type='submit' className='text-xs border border-neutral-800 px-4 py-2 hover:bg-neutral-800 hover:text-white transition-colors'>
+                          Marquer comme résolu
+                        </button>
+                      </form>
+                    )}
+                  </div>
                   <footer className="text-xs text-neutral-400 mt-2">
                     Signalé le {incident.createdAt.toLocaleDateString('fr-FR')} à {incident.createdAt.toLocaleTimeString('fr-FR')}
                   </footer>
