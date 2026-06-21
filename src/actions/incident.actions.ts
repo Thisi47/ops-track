@@ -8,10 +8,14 @@ import { eq } from "drizzle-orm";
 export async function createIncident(formData: FormData) {
   const title = formData.get("title") as string;
   const description = formData.get("description") as string;
+  const latitude = formData.get("latitude") as string;
+  const longitude = formData.get("longitude") as string;
 
   await db.insert(incidents).values({
     title,
     description,
+    latitude: latitude || null,
+    longitude: longitude || null,
   });
 
   revalidatePath("/");
