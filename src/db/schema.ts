@@ -21,7 +21,7 @@ export const incidents = pgTable("incidents", {
   severity: severityEnum("severity").default("MINEURE").notNull(),
   latitude: text("latitude"),
   longitude: text("longitude"),
-  author_id: text("author_id").default("system").notNull(),
+  authorId: text("author_id").default("system").notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().notNull(),
 });

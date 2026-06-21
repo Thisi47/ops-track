@@ -4,8 +4,14 @@ import { db } from "../db";
 import { incidents } from "../db/schema";
 import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
+import { auth } from "@clerk/nextjs/server";
 
 export async function createIncident(formData: FormData) {
+  const { userId } = await auth();
+
+  if (!userId) {
+    throw new Error("Not authenticated");
+  }
   const title = formData.get("title") as string;
   const description = formData.get("description") as string;
   const latitude = formData.get("latitude") as string;
@@ -16,6 +22,7 @@ export async function createIncident(formData: FormData) {
     description,
     latitude: latitude || null,
     longitude: longitude || null,
+    authorId: userId,
   });
 
   revalidatePath("/");
